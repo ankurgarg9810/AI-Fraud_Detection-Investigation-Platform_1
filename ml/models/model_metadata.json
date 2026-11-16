@@ -1,0 +1,88 @@
+{
+  "model_name": "Random Forest Fraud Classifier",
+  "algorithm": "RandomForestClassifier",
+  "trained_samples": 9600,
+  "test_samples": 2400,
+  "metrics": {
+    "accuracy": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1_score": 1.0,
+    "roc_auc": 1.0
+  },
+  "confusion_matrix": {
+    "true_negatives": 2226,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "true_positives": 174
+  },
+  "top_features": [
+    {
+      "feature": "login_delay_sec",
+      "importance": 0.272
+    },
+    {
+      "feature": "prev_24h_txn_count",
+      "importance": 0.2091
+    },
+    {
+      "feature": "avg_amount_ratio",
+      "importance": 0.1615
+    },
+    {
+      "feature": "amount",
+      "importance": 0.1024
+    },
+    {
+      "feature": "distance_from_home_km",
+      "importance": 0.0953
+    },
+    {
+      "feature": "failed_attempts_last_hour",
+      "importance": 0.0573
+    },
+    {
+      "feature": "is_foreign_transaction",
+      "importance": 0.0432
+    },
+    {
+      "feature": "transaction_type_CASH_IN",
+      "importance": 0.0119
+    },
+    {
+      "feature": "payment_method_Debit Card",
+      "importance": 0.0092
+    },
+    {
+      "feature": "device_type_Headless Browser / Bot",
+      "importance": 0.0088
+    },
+    {
+      "feature": "device_type_Unknown Device Fingerprint",
+      "importance": 0.0076
+    },
+    {
+      "feature": "transaction_type_DEBIT",
+      "importance": 0.007
+    },
+    {
+      "feature": "device_type_Rooted / Jailbroken Device",
+      "importance": 0.0055
+    },
+    {
+      "feature": "device_type_Emulator / Virtual Machine",
+      "importance": 0.003
+    },
+    {
+      "feature": "location_Dubai",
+      "importance": 0.0016
+    }
+  ],
+  "feature_count": 40,
+  "risk_thresholds": {
+    "low": "< 30",
+    "medium": "30 - 65",
+    "high": "65 - 85",
+    "critical": ">= 85"
+  }
+}

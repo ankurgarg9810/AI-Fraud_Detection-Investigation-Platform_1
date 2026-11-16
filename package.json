@@ -1,0 +1,31 @@
+{
+  "name": "ai-fraud-detection-platform",
+  "version": "1.0.0",
+  "description": "🛡️ AI Fraud Detection & Investigation Platform with Machine Learning, Explainable AI, and Real-Time Forensics",
+  "main": "backend/server.js",
+  "scripts": {
+    "setup": "npm run setup:backend && npm run setup:ml && npm run setup:frontend",
+    "setup:backend": "cd backend && npm install && node database/seed.js",
+    "setup:ml": "python ml/train.py",
+    "setup:frontend": "cd frontend && npm install && npm run build",
+    "start": "node backend/server.js",
+    "backend": "node backend/server.js",
+    "frontend": "cd frontend && npm run dev",
+    "seed": "node backend/database/seed.js",
+    "train": "python ml/train.py"
+  },
+  "keywords": [
+    "ai",
+    "fraud-detection",
+    "machine-learning",
+    "fintech",
+    "cybersecurity",
+    "random-forest",
+    "react",
+    "express",
+    "forensics",
+    "xai"
+  ],
+  "author": "",
+  "license": "MIT"
+}
