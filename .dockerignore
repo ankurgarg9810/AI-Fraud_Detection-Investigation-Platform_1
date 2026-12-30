@@ -1,0 +1,13 @@
+node_modules
+frontend/node_modules
+frontend/dist
+backend/node_modules
+.git
+.gitignore
+*.log
+backend/database/*.db-wal
+backend/database/*.db-shm
+backend/database/*.db-journal
+__pycache__
+*.pyc
+.env
