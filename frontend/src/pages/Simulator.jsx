@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Zap, 
   ShieldAlert, 
@@ -8,12 +8,13 @@ import {
   Sparkles, 
   ArrowRight,
   RefreshCw,
-  Terminal
+  Terminal,
+  Clock
 } from 'lucide-react';
 import RiskBadge from '../components/RiskBadge';
 import { api } from '../services/api';
 
-export default function Simulator({ onTransactionCreated }) {
+export default function Simulator({ onTransactionCreated, initialPayload }) {
   const [formData, setFormData] = useState({
     amount: 85000,
     currency: 'INR',
@@ -35,6 +36,14 @@ export default function Simulator({ onTransactionCreated }) {
   const [result, setResult] = useState(null);
   const [saving, setSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(null);
+
+  useEffect(() => {
+    if (initialPayload) {
+      setFormData((prev) => ({ ...prev, ...initialPayload }));
+      setResult(null);
+      setSaveSuccess(null);
+    }
+  }, [initialPayload]);
 
   const presets = [
     {
@@ -419,7 +428,46 @@ export default function Simulator({ onTransactionCreated }) {
                   <div className="text-[11px] text-gray-300 mt-3 bg-gray-950/70 p-2.5 rounded-xl border border-gray-800/80">
                     {result.recommendation}
                   </div>
+                  {result.inference_engine && (
+                    <div className="mt-2.5 flex items-center justify-between text-[10px] font-mono text-gray-400">
+                      <span>{result.inference_engine}</span>
+                      {result.latency_ms !== undefined && (
+                        <span className="flex items-center gap-1">
+                          <Clock className="w-3 h-3" /> {result.latency_ms}ms
+                        </span>
+                      )}
+                    </div>
+                  )}
                 </div>
+
+                {/* Feature Contributions Waterfall */}
+                {result.feature_contributions && result.feature_contributions.length > 0 && (
+                  <div className="space-y-2">
+                    <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider block">
+                      XAI Feature Attribution Weights
+                    </span>
+                    <div className="space-y-2 p-3 rounded-xl bg-gray-900/50 border border-gray-800">
+                      {result.feature_contributions.slice(0, 5).map((c, idx) => (
+                        <div key={idx} className="space-y-1">
+                          <div className="flex items-center justify-between text-[11px]">
+                            <span className="text-gray-300 truncate pr-2">
+                              {c.feature} <span className="text-gray-500 font-mono">({c.value})</span>
+                            </span>
+                            <span className={`font-mono font-bold shrink-0 ${c.impact >= 0 ? 'text-rose-400' : 'text-emerald-400'}`}>
+                              {c.impact >= 0 ? `+${c.impact}` : c.impact}
+                            </span>
+                          </div>
+                          <div className="w-full h-1.5 bg-gray-950 rounded-full overflow-hidden">
+                            <div
+                              className={`h-full rounded-full ${c.impact >= 0 ? 'bg-rose-500' : 'bg-emerald-500'}`}
+                              style={{ width: `${Math.min(100, Math.abs(c.impact) * 3)}%` }}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 {/* XAI Factors */}
                 <div className="space-y-2">

@@ -8,6 +8,8 @@ import dashboardRoutes from './routes/dashboard.js';
 import transactionsRoutes from './routes/transactions.js';
 import investigationsRoutes from './routes/investigations.js';
 import predictRoutes from './routes/predict.js';
+import authRoutes from './routes/auth.js';
+import forensicsRoutes from './routes/forensics.js';
 
 dotenv.config();
 
@@ -32,10 +34,12 @@ app.get('/api/health', (req, res) => {
 });
 
 // Routes
+app.use('/api/auth', authRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/transactions', transactionsRoutes);
 app.use('/api/investigations', investigationsRoutes);
 app.use('/api/predict', predictRoutes);
+app.use('/api/forensics', forensicsRoutes);
 
 // Serve frontend build if available
 const frontendDist = path.join(__dirname, '..', 'frontend', 'dist');

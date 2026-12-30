@@ -101,22 +101,31 @@ def fallback_heuristic_scoring(txn_data):
     prob = round(score / 100.0, 4)
     return prob, score
 
+_CACHED_MODEL = None
+_CACHED_PREPROCESSOR = None
+
+def _load_artifacts():
+    global _CACHED_MODEL, _CACHED_PREPROCESSOR
+    if _CACHED_MODEL is None and os.path.exists(MODEL_PATH) and os.path.exists(PREPROCESSOR_PATH):
+        _CACHED_MODEL = joblib.load(MODEL_PATH)
+        _CACHED_PREPROCESSOR = joblib.load(PREPROCESSOR_PATH)
+    return _CACHED_MODEL, _CACHED_PREPROCESSOR
+
 def predict_transaction(txn_data):
     # Ensure all columns present
     df_raw = pd.DataFrame([txn_data])
     df_clean = clean_and_prepare_df(df_raw)
 
-    if os.path.exists(MODEL_PATH) and os.path.exists(PREPROCESSOR_PATH):
-        try:
-            model = joblib.load(MODEL_PATH)
-            preprocessor = joblib.load(PREPROCESSOR_PATH)
+    try:
+        model, preprocessor = _load_artifacts()
+        if model is not None and preprocessor is not None:
             X_trans = preprocessor.transform(df_clean)
             prob = float(model.predict_proba(X_trans)[0][1])
             # Calibrate risk score to 0 - 100
             risk_score = int(round(prob * 100))
-        except Exception as e:
+        else:
             prob, risk_score = fallback_heuristic_scoring(txn_data)
-    else:
+    except Exception:
         prob, risk_score = fallback_heuristic_scoring(txn_data)
 
     risk_level, action = get_risk_level_and_action(risk_score)
@@ -135,13 +144,43 @@ def predict_transaction(txn_data):
     }
     return result
 
+def run_serve_loop():
+    """Persistent NDJSON stdin/stdout worker to avoid Python cold-start per request."""
+    _load_artifacts()
+    sys.stdout.write(json.dumps({"ready": True}) + "\n")
+    sys.stdout.flush()
+
+    for raw_line in sys.stdin:
+        line = raw_line.strip()
+        if not line:
+            continue
+        req_id = None
+        try:
+            req = json.loads(line)
+            req_id = req.get("id")
+            mode = req.get("mode", "single")
+            payload = req.get("payload")
+            if mode == "batch" and isinstance(payload, list):
+                result = [predict_transaction(item) for item in payload]
+            else:
+                result = predict_transaction(payload if isinstance(payload, dict) else {})
+            sys.stdout.write(json.dumps({"id": req_id, "result": result}) + "\n")
+        except Exception as exc:
+            sys.stdout.write(json.dumps({"id": req_id, "error": str(exc)}) + "\n")
+        sys.stdout.flush()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="AI Fraud Detection Prediction")
     parser.add_argument("--json", type=str, help="Transaction JSON string")
+    parser.add_argument("--batch", type=str, help="JSON array of transactions for batch prediction")
     parser.add_argument("--sample", action="store_true", help="Run a sample test prediction")
+    parser.add_argument("--serve", action="store_true", help="Run persistent NDJSON worker on stdin/stdout")
     args = parser.parse_args()
 
-    if args.sample:
+    if args.serve:
+        run_serve_loop()
+    elif args.sample:
         sample_txn = {
             "transaction_id": "TXN_SAMPLE_CRITICAL",
             "customer_id": "CUST0104",
@@ -163,9 +202,13 @@ if __name__ == "__main__":
         }
         pred = predict_transaction(sample_txn)
         print(json.dumps(pred, indent=2))
+    elif args.batch:
+        items = json.loads(args.batch)
+        preds = [predict_transaction(item) for item in items]
+        print(json.dumps(preds))
     elif args.json:
         data = json.loads(args.json)
         pred = predict_transaction(data)
         print(json.dumps(pred))
     else:
-        print("Please provide --json or --sample")
+        print("Please provide --json, --batch, or --sample")

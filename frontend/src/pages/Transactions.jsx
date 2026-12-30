@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Search, Filter, ChevronLeft, ChevronRight, ArrowUpDown, Eye, CreditCard } from 'lucide-react';
+import { Search, Filter, ChevronLeft, ChevronRight, ArrowUpDown, Eye, CreditCard, Download } from 'lucide-react';
 import RiskBadge from '../components/RiskBadge';
 import { api } from '../services/api';
 
@@ -42,6 +42,22 @@ export default function Transactions({ onSelectTransaction }) {
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     fetchData(1);
+  };
+
+  const handleExportCsv = () => {
+    if (!transactions.length) return;
+    const headers = ['id', 'customer_id', 'amount', 'currency', 'transaction_type', 'payment_method', 'location', 'device_type', 'ip_address', 'risk_score', 'risk_level', 'status', 'timestamp'];
+    const rows = transactions.map((t) =>
+      headers.map((h) => `"${String(t[h] ?? '').replaceAll('"', '""')}"`).join(',')
+    );
+    const csv = [headers.join(','), ...rows].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `fraudshield-transactions-page-${pagination.page}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   const riskFilters = ['ALL', 'CRITICAL', 'HIGH', 'MEDIUM', 'LOW'];
@@ -128,6 +144,15 @@ export default function Transactions({ onSelectTransaction }) {
             <span className="text-gray-400 font-mono">
               Showing {transactions.length} of {pagination.total.toLocaleString()}
             </span>
+            <button
+              onClick={handleExportCsv}
+              disabled={transactions.length === 0}
+              className="px-2.5 py-1 rounded-lg bg-gray-900 hover:bg-gray-800 border border-gray-800 text-gray-300 hover:text-white flex items-center gap-1.5 cursor-pointer disabled:opacity-40"
+              title="Export current view as CSV"
+            >
+              <Download className="w-3.5 h-3.5 text-blue-400" />
+              <span>Export CSV</span>
+            </button>
           </div>
         </div>
       </div>
